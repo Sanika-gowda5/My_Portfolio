@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanika H.K | Systems Commander v4.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00a2ff;
+            --accent: #00ffcc;
+            --glass: rgba(10, 25, 47, 0.25); 
+            --border: rgba(0, 162, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #00020a;
+            color: #e0e6ed;
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 0;
+            gap: 40px;
+            overflow-x: hidden;
+        }
+
+        /* --- DYNAMIC BACKGROUND: SOLAR SYSTEM & ROCKETS --- */
+        #space-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; background: radial-gradient(circle at center, #0a192f 0%, #000 100%);
+        }
+
+        .sun {
+            position: absolute; top: 50%; left: 50%; width: 120px; height: 120px;
+            background: radial-gradient(circle, #fff7e6, #ffcc00, transparent 70%);
+            border-radius: 50%; transform: translate(-50%, -50%);
+            box-shadow: 0 0 80px rgba(255, 204, 0, 0.3);
+        }
+
+        .orbit {
+            position: absolute; top: 50%; left: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 50%; transform: translate(-50%, -50%);
+            animation: rotate linear infinite;
+        }
+
+        .planet {
+            position: absolute; top: 0; left: 50%; border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: inset -10px -10px 20px rgba(0,0,0,0.8);
+        }
+
+        /* Rocket Fleet */
+        .rocket-fly {
+            position: absolute; font-size: 2.2rem;
+            filter: drop-shadow(0 0 10px var(--primary));
+            z-index: -1;
+            animation: fly linear infinite;
+        }
+
+        @keyframes rotate { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes fly {
+            0% { transform: translate(-200px, 110vh) rotate(-45deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate(110vw, -200px) rotate(-45deg); opacity: 0; }
+        }
+
+        /* --- DASHBOARD ARCHITECTURE --- */
+        .dash-container {
+            width: 90vw; max-width: 1100px;
+            display: flex; flex-direction: column; gap: 30px;
+        }
+
+        .dash-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            backdrop-filter: blur(6px);
+            padding: 35px;
+            display: grid; gap: 25px;
+            transition: 0.4s;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        .dash-card:hover { border-color: var(--primary); background: rgba(10, 25, 47, 0.4); }
+
+        .module-header {
+            font-family: 'Orbitron'; font-size: 0.7rem; color: var(--accent);
+            letter-spacing: 4px; border-bottom: 1px solid var(--border);
+            padding-bottom: 10px; margin-bottom: 15px; text-transform: uppercase;
+        }
+
+        /* Dashboard 1: Profile Grid */
+        #dash-identity { grid-template-columns: 240px 1fr 260px; }
+
+        .profile-img-box {
+            width: 100%; height: 280px; border: 1px solid var(--border);
+            background: #000; overflow: hidden; position: relative;
+        }
+        .profile-img-box img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
+
+        .btn-link {
+            display: block; width: 100%; padding: 14px; margin-bottom: 12px;
+            text-align: center; text-decoration: none; color: #fff;
+            border: 1px solid var(--border); font-family: 'Orbitron'; font-size: 0.65rem;
+            background: rgba(0, 162, 255, 0.08); transition: 0.3s;
+        }
+        .btn-link:hover { background: var(--primary); color: #000; box-shadow: 0 0 15px var(--primary); transform: translateY(-2px); }
+        .btn-link.special { border-color: var(--accent); color: var(--accent); }
+
+        /* Dashboard 2: Project Grid */
+        #dash-projects { grid-template-columns: repeat(3, 1fr); }
+
+        /* Dashboard 3: Skills Grid (The Skill Bars) */
+        #dash-skills { grid-template-columns: 1fr 1fr; }
+
+        .skill-bar-item { margin-bottom: 18px; }
+        .skill-info { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px; font-family: 'Orbitron'; }
+        .bar-outer { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+        .bar-inner { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: 1.5s ease-in-out; }
+
+        h2 { font-family: 'Orbitron'; font-size: 2.2rem; color: #fff; }
+        .tag { font-size: 0.6rem; padding: 4px 8px; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; margin: 0 5px 5px 0; display: inline-block; }
+
+        @media (max-width: 900px) { #dash-identity, #dash-projects, #dash-skills { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div id="space-bg">
+    <div class="sun"></div>
+    <div class="orbit" style="width: 450px; height: 450px; animation-duration: 15s;"><div class="planet" style="width:25px; height:25px; background:#ff8c1a;"></div></div>
+    <div class="orbit" style="width: 750px; height: 750px; animation-duration: 35s;"><div class="planet" style="width:40px; height:40px; background:#3399ff;"></div></div>
+    <div class="orbit" style="width: 1100px; height: 1100px; animation-duration: 55s;"><div class="planet" style="width:55px; height:55px; background:#00ffcc;"></div></div>
+
+    <div class="rocket-fly" style="animation-duration: 7s; left: 5%;">🚀</div>
+    <div class="rocket-fly" style="animation-duration: 11s; left: 40%; animation-delay: 3s;">🚀</div>
+    <div class="rocket-fly" style="animation-duration: 14s; left: 75%; animation-delay: 6s;">🚀</div>
+</div>
+
+<div class="dash-container">
+    
+    <section class="dash-card" id="dash-identity">
+        <div class="module">
+            <div class="profile-img-box">
+                <img src="sanika.png" alt="Sanika H.K">
+            </div>
+            <p style="text-align:center; font-family:monospace; color:var(--accent); font-size:0.75rem; margin-top:12px;">SYSTEMS_OFFICER_2026</p>
+        </div>
+        <div class="module">
+            <div class="module-header">OFFICER_DATA</div>
+            <h2>SANIKA H.K</h2>
+            <p style="color: var(--primary); font-family: 'Orbitron'; font-size: 0.8rem; margin-bottom: 15px;">COMPUTER SCIENCE ENGINEER | MIT MYSORE</p>
+            <p>Architecting the future of Fintech with AI-integrated systems. Specialized in building robust backend pipelines and predictive financial modeling.</p>
+            <div style="margin-top: 15px;">
+                <span class="tag">AI/ML</span><span class="tag">Systems Design</span><span class="tag">FinTech</span><span class="tag">Full Stack</span>
+            </div>
+        </div>
+        <div class="module">
+            <div class="module-header">SYSTEM_UPLINKS</div>
+            <a href="https://github.com/Sanika-gowda5/Smartloan.git" target="_blank" class="btn-link special">🚀 SMARTLOAN PROJECT</a>
+            <a href="https://github.com/Sanika-gowda5" target="_blank" class="btn-link">📂 GITHUB REPO</a>
+            <a href="https://www.mitmysore.in" target="_blank" class="btn-link">🏛️ MIT MYSORE</a>
+            <a href="https://sanika-gowda5.github.io/Portfolio" target="_blank" class="btn-link">🌐 LIVE PORTFOLIO</a>
+        </div>
+    </section>
+
+    <section class="dash-card" id="dash-projects">
+        <div class="module">
+            <div class="module-header">PROJ_01</div>
+            <h4 style="color:var(--accent)">SmartLoan AI</h4>
+            <p style="font-size: 0.85rem; opacity: 0.8;">Machine learning engine for real-time credit risk forecasting using Random Forest algorithms.</p>
+        </div>
+        <div class="module">
+            <div class="module-header">PROJ_02</div>
+            <h4 style="color:var(--accent)">FinGuard-Sec</h4>
+            <p style="font-size: 0.85rem; opacity: 0.8;">End-to-end encrypted payment gateway utilizing Spring Security and OAuth2 protocols.</p>
+        </div>
+        <div class="module">
+            <div class="module-header">PROJ_03</div>
+            <h4 style="color:var(--accent)">Astra-Dashboard</h4>
+            <p style="font-size: 0.85rem; opacity: 0.8;">Centralized analytics hub for monitoring cloud server health and data traffic spikes.</p>
+        </div>
+    </section>
+
+    <section class="dash-card" id="dash-skills">
+        <div class="module">
+            <div class="module-header">PROGRAMMING_LANGUAGES</div>
+            <div class="skill-bar-item">
+                <div class="skill-info"><span>JAVA</span><span>90%</span></div>
+                <div class="bar-outer"><div class="bar-inner" style="width: 90%;"></div></div>
+            </div>
+            <div class="skill-bar-item">
+                <div class="skill-info"><span>PYTHON</span><span>85%</span></div>
+                <div class="bar-outer"><div class="bar-inner" style="width: 85%;"></div></div>
+            </div>
+            <div class="skill-bar-item">
+                <div class="skill-info"><span>C / C++</span><span>80%</span></div>
+                <div class="bar-outer"><div class="bar-inner" style="width: 80%;"></div></div>
+            </div>
+        </div>
+        <div class="module">
+            <div class="module-header">WEB_&_CORE_TECH</div>
+            <div class="skill-bar-item">
+                <div class="skill-info"><span>HTML / CSS</span><span>95%</span></div>
+                <div class="bar-outer"><div class="bar-inner" style="width: 95%;"></div></div>
+            </div>
+            <div class="skill-bar-item">
+                <div class="skill-info"><span>SQL / NoSQL</span><span>82%</span></div>
+                <div class="bar-outer"><div class="bar-inner" style="width: 82%;"></div></div>
+            </div>
+            <div class="skill-bar-item">
+                <div class="skill-info"><span>SYSTEM ARCHITECTURE</span><span>75%</span></div>
+                <div class="bar-outer"><div class="bar-inner" style="width: 75%;"></div></div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    // Parallax Logic
+    window.addEventListener('mousemove', (e) => {
+        const x = (window.innerWidth / 2 - e.pageX) / 50;
+        const y = (window.innerHeight / 2 - e.pageY) / 50;
+        document.getElementById('space-bg').style.transform = `translate(${x}px, ${y}px)`;
+    });
+</script>
+
+</body>
+</html>
